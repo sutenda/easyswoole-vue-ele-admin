@@ -62,11 +62,22 @@ abstract class AdminBase extends Controller
         return false;
     }
 
-    protected function writeJsonError($statusCode = 200, $msg = '', $result = [])
+    protected function writeJsonError($statusCode = 200, $msg = '', $result = [], $httpStatusCode = 200)
     {
-        parent::writeJson($statusCode, $result, $msg);
-        parent::response()->end();
-        return true;
+        if (!$this->response()->isEndResponse()) {
+            $data = Array(
+                "code" => $statusCode,
+                "data" => $result,
+                "msg" => $msg
+            );
+            $this->response()->write(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            $this->response()->withHeader('Content-type', 'application/json;charset=utf-8');
+            $this->response()->withStatus($httpStatusCode);
+            $this->response()->end();
+            return true;
+        } else {
+            return false;
+        }
     }
 
     protected function writeJsonSuccess($result = null, $msg = '成功',$statusCode=0)
@@ -79,7 +90,7 @@ abstract class AdminBase extends Controller
             );
             $this->response()->write(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
             $this->response()->withHeader('Content-type', 'application/json;charset=utf-8');
-            $this->response()->withStatus($statusCode);
+            $this->response()->withStatus(200);
             return true;
         } else {
             return false;
