@@ -48,7 +48,7 @@ class AdminRoutes  extends AbstractModel
                 $result = AdminRoutes::invoke($client)->where('id',$ids,'IN')->order('sort','DESC')->all(null)->toArray();
                 return BackstageCommonHelper::tree($result);
             }catch (\Throwable $e){
-                var_dump($e->getMessage());
+                \EasySwoole\EasySwoole\Logger::getInstance()->error($e->getMessage());
                 return false;
             }
         }, $this->connectionName);

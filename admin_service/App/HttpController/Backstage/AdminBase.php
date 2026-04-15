@@ -24,7 +24,8 @@ abstract class AdminBase extends Controller
             try {
                 $isLogin = true;
                 $token = $header['x-token'][0];
-                $jwtObject = Jwt::getInstance()->setSecretKey('pubGamingAdminSecretKey')->decode($token);
+                $secretKey = \EasySwoole\EasySwoole\Config::getInstance()->getConf('JWT_SECRET_KEY') ?: 'CHANGE_ME_IN_PRODUCTION';
+                $jwtObject = Jwt::getInstance()->setSecretKey($secretKey)->decode($token);
                 $status = $jwtObject->getStatus();
                 switch ($status)
                 {
@@ -54,7 +55,7 @@ abstract class AdminBase extends Controller
                 }
                 return $isLogin;
             } catch (\EasySwoole\Jwt\Exception $e) {
-                $this->writeJson(BackstageErrorCode::UnknownError,[],$e->getMessage());
+                $this->writeJson(BackstageErrorCode::UnknownError,[],'Authentication error');
                 return false;
             }
         }
@@ -88,6 +89,8 @@ abstract class AdminBase extends Controller
 
     protected function onException(\Throwable $throwable): void
     {
-        $this->writeJson(ErrorCode::UnknownError,[],$throwable->getMessage());
+        // Log the actual error server-side, return generic message to client
+        \EasySwoole\EasySwoole\Logger::getInstance()->error($throwable->getMessage());
+        $this->writeJson(ErrorCode::UnknownError,[],'Internal server error');
     }
 }

@@ -24,7 +24,7 @@ return [
     ],
     "LOG" => [
         'dir' => null,
-        'level' => LoggerInterface::LOG_LEVEL_DEBUG,
+        'level' => LoggerInterface::LOG_LEVEL_WARNING,
         'handler' => null,
         'logConsole' => true,
         'displayConsole'=>true,

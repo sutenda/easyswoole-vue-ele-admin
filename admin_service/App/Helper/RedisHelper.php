@@ -24,9 +24,7 @@ class RedisHelper
         $redis= Manager::getInstance()->get('redis')->getObj();
         //var_dump(\EasySwoole\Pool\Manager::getInstance()->get('redis')->status());
         if(empty($redis)){
-            var_dump('-------------redis error -------------');
-            var_dump(Manager::getInstance()->get('redis')->status());
-            var_dump('-------------redis error end -------------');
+            \EasySwoole\EasySwoole\Logger::getInstance()->error('Redis connection error: ' . json_encode(Manager::getInstance()->get('redis')->status()));
         }
         try {
             $res=$redis->get($key);
@@ -71,9 +69,7 @@ class RedisHelper
         $redis= Manager::getInstance()->get('redis')->getObj();
         //var_dump(\EasySwoole\Pool\Manager::getInstance()->get('redis')->status());
         if(empty($redis)){
-            var_dump('-------------redis error -------------');
-            var_dump(Manager::getInstance()->get('redis')->status());
-            var_dump('-------------redis error end -------------');
+            \EasySwoole\EasySwoole\Logger::getInstance()->error('Redis connection error: ' . json_encode(Manager::getInstance()->get('redis')->status()));
         }
         try {
             $res=$redis->keys($key.'*');
@@ -152,8 +148,7 @@ class RedisHelper
         try {
             $ret = $redisClient->set($lockKey, $token, ['NX', 'EX' => $expire]);
         }catch (Exception $e){
-            var_dump("----------lock---------");
-            var_dump($e);
+            \EasySwoole\EasySwoole\Logger::getInstance()->error('Redis lock error: ' . $e->getMessage());
             $ret = false;
         } finally {
             Manager::getInstance()->get('redis')->recycleObj($redisClient);
@@ -177,8 +172,7 @@ class RedisHelper
         try {
             $ret = $redisClient->rawCommand(['EVAL',$script,'1',$lockKey,$token]);
         }catch (Exception $e){
-            var_dump("----------unlock---------");
-            var_dump($e);
+            \EasySwoole\EasySwoole\Logger::getInstance()->error('Redis unlock error: ' . $e->getMessage());
             $ret = false;
         } finally {
             Manager::getInstance()->get('redis')->recycleObj($redisClient);
@@ -204,8 +198,7 @@ class RedisHelper
                 $ret = true;
             }
         }catch (Exception $e){
-            var_dump("----------lockSame---------");
-            var_dump($e);
+            \EasySwoole\EasySwoole\Logger::getInstance()->error('Redis lockSame error: ' . $e->getMessage());
             $ret = false;
         } finally {
             Manager::getInstance()->get('redis')->recycleObj($redis);
@@ -281,9 +274,7 @@ class RedisHelper
     {
         $redis= Manager::getInstance()->get('redis')->getObj();
         if(empty($redis)){
-            var_dump('-------------redis error -------------');
-            var_dump(Manager::getInstance()->get('redis')->status());
-            var_dump('-------------redis error end -------------');
+            \EasySwoole\EasySwoole\Logger::getInstance()->error('Redis connection error: ' . json_encode(Manager::getInstance()->get('redis')->status()));
         }
         try {
             call_user_func($func,$redis);

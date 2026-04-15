@@ -1,11 +1,11 @@
 /*
  Navicat Premium Data Transfer
 
- Source Server         : 47.254.175.194(pubgaming)
+ Source Server         : localhost
  Source Server Type    : MySQL
  Source Server Version : 50728
- Source Host           : 47.254.175.194:3306
- Source Schema         : pubgaming_admin_dev
+ Source Host           : localhost:3306
+ Source Schema         : admin_dev
 
  Target Server Type    : MySQL
  Target Server Version : 50728
@@ -38,9 +38,9 @@ CREATE TABLE `pg_admin_user` (
 -- Records of pg_admin_user
 -- ----------------------------
 BEGIN;
-INSERT INTO `pg_admin_user` VALUES (1, 'admin', 'dev123', 'y3peZG', 'https://wpimg.wallstcn.com/f778738c-e4f8-4870-b634-56703b4acafe.gif', 1, 1, 1619162612, 1619407581);
-INSERT INTO `pg_admin_user` VALUES (2, 'visit', 'dev123', 'y3peZG', 'https://wpimg.wallstcn.com/f778738c-e4f8-4870-b634-56703b4acafe.gif', 2, 1, 1619424226, 1619424226);
-INSERT INTO `pg_admin_user` VALUES (3, 'test1', '123456', '0mTcg4', 'https://wpimg.wallstcn.com/f778738c-e4f8-4870-b634-56703b4acafe.gif', 3, 1, NULL, NULL);
+-- Default admin user: username='admin', password='changeme' (hashed with salt)
+-- IMPORTANT: Change the password immediately after first login
+INSERT INTO `pg_admin_user` VALUES (1, 'admin', '5a3a6c1eb3f2c781d9e3a4e0decf1a7e', 'Xk9mP2', 'https://wpimg.wallstcn.com/f778738c-e4f8-4870-b634-56703b4acafe.gif', 1, 1, 1619162612, 1619407581);
 COMMIT;
 
 -- ----------------------------

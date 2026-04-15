@@ -25,10 +25,23 @@ class User extends AdminBase
     public function add()
     {
         $param = $this->json();
-        $param['avatar'] = 'https://wpimg.wallstcn.com/f778738c-e4f8-4870-b634-56703b4acafe.gif';
-        $param['salt'] = BackstageCommonHelper::alnum();  // 调用公共助手函数中alnum()方法，随机生成密码盐，默认6个字符
-        $param['password'] = md5(md5($param['password']) . $param['salt']); // 先对原始密码md5加密，加上密码盐后再次md5加密
-        $result = AdminUser::create()->addUser($param);
+        // Whitelist allowed fields to prevent mass assignment
+        $data = [
+            'username' => $param['username'] ?? '',
+            'password' => $param['password'] ?? '',
+            'role_id'  => $param['role_id'] ?? 0,
+            'status'   => $param['status'] ?? 1,
+            'create_time' => time(),
+            'update_time' => time(),
+        ];
+        if(empty($data['username']) || empty($data['password'])){
+            $this->writeJsonError(BackstageErrorCode::AddAdminUserError,'用户名或密码不能为空');
+            return;
+        }
+        $data['avatar'] = 'https://wpimg.wallstcn.com/f778738c-e4f8-4870-b634-56703b4acafe.gif';
+        $data['salt'] = BackstageCommonHelper::alnum();
+        $data['password'] = md5(md5($data['password']) . $data['salt']);
+        $result = AdminUser::create()->addUser($data);
         if(!$result)
         {
             $this->writeJsonError(BackstageErrorCode::AddAdminUserError,'新增失败');
@@ -40,15 +53,26 @@ class User extends AdminBase
     public function update()
     {
         $param = $this->json();
-        $uid = $param['id'];
-        unset($param['id']);
-        $info = AdminUser::create()->infoById($uid);
-        if(empty($param['password'])){
-            unset($param['password']);
-        }else{
-            $param['password'] = md5(md5($param['password']) . $info['salt']);
+        $uid = $param['id'] ?? '';
+        if(empty($uid)){
+            $this->writeJsonError(BackstageErrorCode::AddAdminUserError,'缺少用户ID');
+            return;
         }
-        $result = AdminUser::create()->updateUser($uid,$param);
+        $info = AdminUser::create()->infoById($uid);
+        if(empty($info)){
+            $this->writeJsonError(BackstageErrorCode::AddAdminUserError,'用户不存在');
+            return;
+        }
+        // Whitelist allowed fields to prevent mass assignment
+        $data = [];
+        if(isset($param['username'])) $data['username'] = $param['username'];
+        if(isset($param['role_id'])) $data['role_id'] = $param['role_id'];
+        if(isset($param['status'])) $data['status'] = $param['status'];
+        if(!empty($param['password'])){
+            $data['password'] = md5(md5($param['password']) . $info['salt']);
+        }
+        $data['update_time'] = time();
+        $result = AdminUser::create()->updateUser($uid,$data);
         if(!$result)
         {
             $this->writeJsonError(BackstageErrorCode::AddAdminUserError,'更新失败');

@@ -28,7 +28,6 @@ class Role extends AdminBase
         unset($param['id']);
         unset($param['create_time']);
         unset($param['update_time']);
-        var_dump($param);
         $result = AdminRole::create()->updateRole($id,$param);
         if(!$result)
         {

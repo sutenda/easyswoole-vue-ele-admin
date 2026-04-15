@@ -4,9 +4,7 @@
 namespace App\HttpController\Backstage;
 
 
-use EasySwoole\Http\AbstractInterface\Controller;
-
-class Upload extends Controller
+class Upload extends AdminBase
 {
     public function upload()
     {
