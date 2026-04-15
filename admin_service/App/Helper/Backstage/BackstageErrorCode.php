@@ -17,5 +17,7 @@ class BackstageErrorCode
     const AddAdminUserError = 10004;
     const SendTokenError = 10005;
     const ModifyError = 10006;
+    const DeleteError = 10007;
+    const UserNotFoundError = 10008;
 
 }
