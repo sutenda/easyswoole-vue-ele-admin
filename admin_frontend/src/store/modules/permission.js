@@ -102,12 +102,12 @@ const actions = {
         } else {
           data = response.data
           Object.assign(loadMenuData, data)
-          const tempAsyncRoutes = Object.assign([], asyncRoutes)
-          // tempAsyncRoutes = asyncRoutes
+          const tempAsyncRoutes = []
           generaMenu(tempAsyncRoutes, loadMenuData)
+          // Ensure the catch-all 404 route is always at the end
+          asyncRoutes.forEach(route => tempAsyncRoutes.push(route))
           let accessedRoutes
           if (roles.includes('admin')) {
-            // alert(JSON.stringify(asyncRoutes))
             accessedRoutes = tempAsyncRoutes || []
           } else {
             accessedRoutes = filterAsyncRoutes(tempAsyncRoutes, roles)
