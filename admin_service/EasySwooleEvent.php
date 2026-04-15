@@ -30,7 +30,10 @@ class EasySwooleEvent implements Event
 
     public static function mainServerCreate(EventRegister $register)
     {
-        self::hotReload();//生产环境禁用，需要注释
+        $environment = \EasySwoole\EasySwoole\Config::getInstance()->getConf('CONFIG_SETTING');
+        if($environment !== 'pro'){
+            self::hotReload();
+        }
 
         // 获取 Render 配置
         $renderConfig = \EasySwoole\Template\Render::getInstance()->getConfig();
@@ -46,7 +49,7 @@ class EasySwooleEvent implements Event
         $dbConfigPath = \EasySwoole\EasySwoole\Config::getInstance()->getConf('OTHER_CONFIG');
         $environment = \EasySwoole\EasySwoole\Config::getInstance()->getConf('CONFIG_SETTING');
         $dbConfigPath.=($environment.'/db_config/mysql.json');
-        var_dump('数据库配置：'.$dbConfigPath);
+        \EasySwoole\EasySwoole\Logger::getInstance()->info('数据库配置：'.$dbConfigPath);
         $configStr = file_get_contents($dbConfigPath);
         $dbConfigs = json_decode($configStr,true);
         foreach ($dbConfigs as $key => $value)
@@ -73,7 +76,7 @@ class EasySwooleEvent implements Event
         $redisConfigPath = \EasySwoole\EasySwoole\Config::getInstance()->getConf('OTHER_CONFIG');
         $environment = \EasySwoole\EasySwoole\Config::getInstance()->getConf('CONFIG_SETTING');
         $redisConfigPath.=($environment.'/db_config/redis.json');
-        var_dump('redis配置：'.$redisConfigPath);
+        \EasySwoole\EasySwoole\Logger::getInstance()->info('redis配置：'.$redisConfigPath);
         $configStr = file_get_contents($redisConfigPath);
         $redisConfigs = json_decode($configStr,true);
         $defaultRedis = $redisConfigs['default'];

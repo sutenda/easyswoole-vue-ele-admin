@@ -20,7 +20,7 @@ class AdminRole extends AbstractModel
             try {
                 return AdminRole::invoke($client)->where(['id'=>$id])->get()->toArray();
             }catch (\Throwable $e){
-                var_dump($e->getMessage());
+                \EasySwoole\EasySwoole\Logger::getInstance()->error($e->getMessage());
                 return false;
             }
         }, $this->connectionName);
@@ -32,7 +32,7 @@ class AdminRole extends AbstractModel
             try {
                 return AdminRole::invoke($client)->data($data)->save();
             }catch (\Throwable $e){
-                var_dump($e->getMessage());
+                \EasySwoole\EasySwoole\Logger::getInstance()->error($e->getMessage());
                 return false;
             }
         }, $this->connectionName);
@@ -44,7 +44,7 @@ class AdminRole extends AbstractModel
             try {
                 return AdminRole::invoke($client)->update($data,['id'=>$id]);
             }catch (\Throwable $e){
-                var_dump($e->getMessage());
+                \EasySwoole\EasySwoole\Logger::getInstance()->error($e->getMessage());
                 return false;
             }
         }, $this->connectionName);
@@ -61,7 +61,7 @@ class AdminRole extends AbstractModel
                 }
                 return $list;
             }catch (\Throwable $e){
-                var_dump($e->getMessage());
+                \EasySwoole\EasySwoole\Logger::getInstance()->error($e->getMessage());
                 return false;
             }
         }, $this->connectionName);
@@ -73,7 +73,7 @@ class AdminRole extends AbstractModel
             try {
                 return AdminRole::invoke($client)->destroy(['id'=>$id]);
             }catch (\Throwable $e){
-                var_dump($e->getMessage());
+                \EasySwoole\EasySwoole\Logger::getInstance()->error($e->getMessage());
                 return false;
             }
         }, $this->connectionName);
@@ -86,7 +86,7 @@ class AdminRole extends AbstractModel
             try {
                 return AdminRole::invoke($client)->where('id',$ids,'IN')->destroy();
             }catch (\Throwable $e){
-                var_dump($e->getMessage());
+                \EasySwoole\EasySwoole\Logger::getInstance()->error($e->getMessage());
                 return false;
             }
         }, $this->connectionName);
@@ -98,7 +98,7 @@ class AdminRole extends AbstractModel
             try {
                 return AdminRole::invoke($client)->all(null)->toArray();
             }catch (\Throwable $e){
-                var_dump($e->getMessage());
+                \EasySwoole\EasySwoole\Logger::getInstance()->error($e->getMessage());
                 return false;
             }
         }, $this->connectionName);

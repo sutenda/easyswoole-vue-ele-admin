@@ -41,13 +41,20 @@ class Login extends Controller
         $username = $getData['username'];
         $password = $getData['password'];
         if(empty($username)||empty($password)){
-            $this->writeJson(BackstageErrorCode::ParamError,$getData,'参数为空');
+            $this->writeJson(BackstageErrorCode::ParamError,[],'参数为空');
             return;
         }
         $info = AdminUser::create()->infoByName($username);
         if(empty($info))
         {
-            $this->writeJson(BackstageErrorCode::UserEmptyError,$getData,'用户不存在');
+            $this->writeJson(BackstageErrorCode::UserEmptyError,[],'用户不存在');
+            return;
+        }
+        // Verify password: hash the input the same way as registration
+        $hashedInput = md5(md5($password) . $info['salt']);
+        if($hashedInput !== $info['password'])
+        {
+            $this->writeJson(BackstageErrorCode::ParamError,[],'密码错误');
             return;
         }
         $roleInfo =  AdminRole::create()->infoById($info['role_id']);
@@ -64,8 +71,9 @@ class Login extends Controller
      */
     private function makeUserJwt($uid,$key)
     {
+        $secretKey = \EasySwoole\EasySwoole\Config::getInstance()->getConf('JWT_SECRET_KEY') ?: 'CHANGE_ME_IN_PRODUCTION';
         $jwtObject = Jwt::getInstance()
-            ->setSecretKey('pubGamingAdminSecretKey') // 秘钥
+            ->setSecretKey($secretKey)
             ->publish();
 
         $jwtObject->setAlg('HMACSHA256'); // 加密方式
@@ -90,11 +98,29 @@ class Login extends Controller
 
     /**
      * 退出登录
+     * Note: This endpoint requires a valid X-Token header.
+     * The user ID is derived from the token to prevent arbitrary session invalidation.
      */
     public function logout() {
-        $getData = $this->json();
-        $id = $getData['id'];
-        RedisHelper::getInstance()->redisDel('admin_login_status:'.$id);
-        $this->writeJsonSuccess([]);
+        $header = $this->request()->getHeaders();
+        if(!isset($header['x-token'])){
+            $this->writeJson(BackstageErrorCode::UserNotLoginError,[],'User not login');
+            return;
+        }
+        try {
+            $token = $header['x-token'][0];
+            $secretKey = \EasySwoole\EasySwoole\Config::getInstance()->getConf('JWT_SECRET_KEY') ?: 'CHANGE_ME_IN_PRODUCTION';
+            $jwtObject = Jwt::getInstance()->setSecretKey($secretKey)->decode($token);
+            if($jwtObject->getStatus() !== 1){
+                $this->writeJson(BackstageErrorCode::TokenError,[],'Token Error');
+                return;
+            }
+            $data = $jwtObject->getData();
+            $uid = $data['uid'];
+            RedisHelper::getInstance()->redisDel('admin_login_status:'.$uid);
+            $this->writeJsonSuccess([]);
+        } catch (\EasySwoole\Jwt\Exception $e) {
+            $this->writeJson(BackstageErrorCode::TokenError,[],'Token Error');
+        }
     }
 }
